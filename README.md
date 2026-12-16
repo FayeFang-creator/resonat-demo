@@ -182,13 +182,16 @@ stored as two markdown files per user under `backend/memory/`; there is no datab
 │   ├── memory.py              # markdown evidence/profile storage
 │   ├── rerank.py              # refill candidate ranking helpers
 │   ├── build_catalog.py       # build-time: harvest the catalog from the public Jamendo API
-│   └── data/demo_catalog.json # the local catalog that search runs against
+│   ├── ambient.py             # object/room/time context for the visionOS app (/ambient/* in app.py)
+│   ├── data/demo_catalog.json # the local catalog that search runs against
+│   └── data/home_scene.json   # the rooms and objects of the visionOS home
 │   └── test_*.py              # focused backend tests
 ├── frontend/
 │   ├── src/App.tsx            # route shell
 │   ├── src/pages/             # start and results flows
 │   ├── src/components/        # cards, controls, modal, visual effects
 │   └── src/api.ts             # typed API client for the FastAPI backend
+├── visionos/                  # Ambient Home, the Vision Pro app (see visionos/README.md)
 ├── start.sh                   # one-shot full-stack dev startup
 ├── dev.sh                     # smaller backend/frontend startup helper
 ├── serve.py                   # deploy entrypoint: one origin serves frontend + /api

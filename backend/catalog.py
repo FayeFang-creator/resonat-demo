@@ -169,6 +169,16 @@ def display(cyanite_id: str, track_id: str = "") -> dict:
             "title": t.get("title", ""), "artist": t.get("artist", "")}
 
 
+def track(cyanite_id: str) -> dict:
+    """曲库里的原始条目（无则空 dict）。空间场景讲解要速度/人声/乐器这些细节。"""
+    return _BY_ID.get(str(cyanite_id), {})
+
+
+def tags_of(cyanite_id: str) -> set[str]:
+    """一首歌的全部标签（风格 + 乐器 + 情绪）。空间场景解释「物品 → 标签 → 曲目」链路用。"""
+    return set(_TAGSET.get(str(cyanite_id), ()))
+
+
 def normalize(resp: dict) -> list[dict]:
     """保留原签名：把 {items:[{track,score}]} 压平。本地检索已直出该结构，
     仅在有人复用旧响应格式时用到。"""

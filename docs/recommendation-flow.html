@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendation Flow Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an architecture map the team keeps editing as the plan moves
+   IDEA a studio patch-bay chart from the Memo design system: lanes of gear, cables between them
+   PICTURE the full system diagram, data-driven (NODES / EDGES arrays below), cables coloured by what they carry
+   COLOUR ink #1B1B1B + paper #E5E1D6; pink = LLM call, green = data store, blue = external service, yellow = planned
+   TYPE Courier Prime for structure, Playfair Display for the finding
+   LAYOUT finding + figures across the top, diagram full width (scrolls sideways on phones), routes and notes below */
+:root{color-scheme:light dark;--bg:light-dark(#E5E1D6,#1B1B1B);--ink:light-dark(#1B1B1B,#E5E1D6);--soft:light-dark(rgba(27,27,27,.66),rgba(229,225,214,.62));--line:light-dark(rgba(27,27,27,.2),rgba(229,225,214,.18));--panel:light-dark(#ECE9E0,#222120);--pink:#F45CA0;--green:#189A4C;--blue:light-dark(#2C5BC7,#6F93F0);--yellow:light-dark(#B98400,#F6B400);--red:#ED2024}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Courier Prime","Courier New",ui-monospace,monospace;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(32px,4.4vw,50px)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font:700 22px/1.2 "Courier Prime",monospace;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--soft);font-size:17px}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.fig1{padding:12px 0;border-bottom:1px solid var(--line)}
+.fig1 b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;white-space:nowrap}
+.fig1 span{color:var(--soft);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 10px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:26px;height:0;border-top:2px solid;vertical-align:middle;margin-right:8px}
+.map{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.map svg{display:block;width:100%;min-width:980px;height:auto}
+.map text{font-family:"Courier Prime","Courier New",monospace}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--soft);font-size:13px}
+td code,p code{font-size:14px;overflow-wrap:anywhere}
+.llm{color:var(--pink);font-weight:700;white-space:nowrap}
+.det{color:var(--soft);white-space:nowrap}
+.sec{border-top:1px solid var(--line)}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.log td:first-child{white-space:nowrap}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);flex:none}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Songs are picked by tag matching; the LLM only interprets and explains</h1>
+      <p class="lede">How Sounds Like You and its Vision Pro branch, Ambient Home, turn a prompt or a touched object into three to five tracks, as built on 6 Dec 2026. Both clients share one FastAPI backend and one local Jamendo catalog. Ranking never calls a model.</p>
+    </div>
+    <div class="figs">
+      <div class="fig1"><b>2,401</b><span>tracks in the local catalog</span></div>
+      <div class="fig1"><b>14</b><span>HTTP endpoints, 3 of them ambient</span></div>
+      <div class="fig1"><b>2 of 6</b><span>ambient steps that can call an LLM</span></div>
+      <div class="fig1"><b>0</b><span>LLM calls in search or ranking</span></div>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i style="border-color:var(--ink)"></i>request / data flow</span>
+    <span><i style="border-color:var(--pink)"></i>LLM call (only when a key is set)</span>
+    <span><i style="border-color:var(--green)"></i>data store on disk</span>
+    <span><i style="border-color:var(--blue);border-top-style:dashed"></i>external service</span>
+    <span><i style="border-color:var(--yellow);border-top-style:dashed"></i>planned, not built</span>
+  </div>
+  <div class="map"><svg id="map" role="img" aria-label="Architecture: Vision Pro and web clients call a FastAPI backend; the orchestrator uses a local tag-matching catalog for every recommendation, and calls OpenAI only for intent, explanations and memory rewriting; audio streams straight from Jamendo."></svg></div>
+  <p class="note">The map is drawn from the <code>NODES</code> and <code>EDGES</code> arrays at the bottom of this file. Change the plan there and the drawing follows.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap cols">
+  <div>
+    <h2>Ambient route (Vision Pro)</h2>
+    <p class="lede">Touching an object counts as a confirmed intent, so there's no Query Card gate.</p>
+    <table class="stack"><thead><tr><th>Step</th><th>Call</th><th>What happens</th><th>LLM</th></tr></thead><tbody>
+      <tr><td>Enter</td><td><code>GET /ambient/scene</code></td><td>Rooms, objects and positions load; the nearest object starts playing</td><td class="det">no</td></tr>
+      <tr><td>Touch or walk up</td><td><code>POST /ambient/trigger</code></td><td>Object tags ×2 ⊕ time tags ⊕ room tags → catalog search → 3 cards, each with an audio URL and an object → tag → track chain</td><td class="det">no</td></tr>
+      <tr><td>Play</td><td>Jamendo CDN</td><td>The headset caches the mp3 and plays it as spatial audio from the object</td><td class="det">no</td></tr>
+      <tr><td>Keep / not here</td><td><code>POST /ambient/feedback</code></td><td>Keep is only recorded. Not here removes the track and backfills from tracks similar to your likes, otherwise from the backlog</td><td class="det">no</td></tr>
+      <tr><td>Why?</td><td><code>POST /explain</code></td><td>Profile, the track's tags and where the pick came from are written up as an explanation</td><td class="llm">yes</td></tr>
+      <tr><td>Leave the object</td><td><code>POST /round/finish</code></td><td>Likes are appended to evidence.md with the room, object and time; memory.md is rewritten</td><td class="llm">yes</td></tr>
+    </tbody></table>
+  </div>
+  <div>
+    <h2>Web route (original hackathon flow)</h2>
+    <p class="lede">A whiteboard of notes, then a confirmation gate, then search.</p>
+    <table class="stack"><thead><tr><th>Step</th><th>Call</th><th>What happens</th><th>LLM</th></tr></thead><tbody>
+      <tr><td>Prompt</td><td><code>POST /intent</code></td><td>Notes compile into a Query Card ("here's how I read you")</td><td class="llm">yes</td></tr>
+      <tr><td>Not quite</td><td><code>POST /intent/follow-up</code></td><td>Another note is added and the card is recompiled</td><td class="llm">yes</td></tr>
+      <tr><td>Confirm</td><td><code>POST /intent/confirm</code></td><td>Search terms are generated, then catalog search returns 5 cards plus one surprise card</td><td class="llm">yes, query only</td></tr>
+      <tr><td>Like / dislike</td><td><code>POST /feedback</code></td><td>Like swaps in a track similar to it; dislike backfills a track</td><td class="det">no</td></tr>
+      <tr><td>Why this</td><td><code>POST /explain</code></td><td>Same explainer as the ambient route</td><td class="llm">yes</td></tr>
+      <tr><td>Sounds like you</td><td><code>GET /sounds-like-you</code></td><td>Your profile becomes a query and its own explanation</td><td class="llm">yes</td></tr>
+    </tbody></table>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap cols">
+  <div>
+    <h2>How a track gets its score</h2>
+    <ul>
+      <li><b>Tag hits × IDF</b>: rare tags such as bossanova count far more than common ones such as acoustic</li>
+      <li><b>+ text match</b> on title and artist (weak signal)</li>
+      <li><b>+ speed band</b> when the query implies slow or fast</li>
+      <li><b>Diversify</b>: at most 2 tracks per artist</li>
+      <li><b>Similar</b> = IDF-weighted cosine similarity over tag sets (used for backfill after a like or dislike)</li>
+    </ul>
+    <p class="note">The ceiling: it matches tags, it doesn't listen. A track with sparse tags can't be found.</p>
+  </div>
+  <div>
+    <h2>Data and licences</h2>
+    <ul>
+      <li><code>demo_catalog.json</code>: metadata only, collected once from the public Jamendo API after the event. No Cyanite or hackathon data.</li>
+      <li>Code is MIT. Each track has its own CC licence: 1,964 non-commercial, 1,369 no-derivatives, 339 fully commercial.</li>
+      <li>Commercialising the project needs Cyanite's prior authorisation (challenge agreement §1).</li>
+      <li>The OpenAI key is the owner's own; with no key, every LLM step falls back to rules.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Change log</h2>
+  <table class="log"><thead><tr><th>Date</th><th>Change</th></tr></thead><tbody>
+    <tr><td>2026-12-06</td><td>First map: web flow, ambient flow (Vision Pro), and five planned pieces: vector search, energy curves, stems or generative music, world anchors, LLM at trigger.</td></tr>
+  </tbody></table>
+</div></section>
+
+<script>
+{
+// ── Edit the plan here ──────────────────────────────────────────────
+// lane: 0 clients · 1 API · 2 orchestration · 3 engines · 4 data & external
+// kind: core | llm | data | ext | plan
+const LANES = ["Clients", "API (FastAPI)", "Orchestration", "Engines", "Data & external"];
+const NODES = [
+  {id:"vp",   lane:0, y:70,  h:150, kind:"core", t:"Vision Pro app", l:["SwiftUI + RealityKit","window + immersive","objects play sound","card above object"]},
+  {id:"web",  lane:0, y:300, h:120, kind:"core", t:"Web app", l:["React + Vite","whiteboard + cards","Why-this modal"]},
+  {id:"aAmb", lane:1, y:60,  h:110, kind:"core", t:"Ambient API", l:["GET  /ambient/scene","POST /ambient/trigger","POST /ambient/feedback"]},
+  {id:"aSh",  lane:1, y:195, h:80,  kind:"core", t:"Shared", l:["POST /explain","POST /round/finish"]},
+  {id:"aWeb", lane:1, y:300, h:150, kind:"core", t:"Web API", l:["POST /intent","POST /intent/confirm","POST /feedback","GET  /sounds-like-you","GET  /download/{id}"]},
+  {id:"amb",  lane:2, y:60,  h:110, kind:"core", t:"ambient.py", l:["object tags ×2","⊕ time ⊕ room","object→tag chain"]},
+  {id:"orch", lane:2, y:200, h:200, kind:"core", t:"orchestrator.py", l:["sessions in memory","start_ambient","start + confirm","feedback/backfill","explain","finish_round"]},
+  {id:"int",  lane:3, y:50,  h:90,  kind:"llm",  t:"intent_agent", l:["Query Card","search args","surprise query"]},
+  {id:"cat",  lane:3, y:160, h:115, kind:"core", t:"catalog.py", l:["IDF tag match","+ text + speed","≤2 per artist","similar: tag cos"]},
+  {id:"exp",  lane:3, y:295, h:75,  kind:"llm",  t:"explanation", l:["why_text","rule fallback"]},
+  {id:"mem",  lane:3, y:390, h:75,  kind:"llm",  t:"memory.py", l:["evidence → profile","rule fallback"]},
+  {id:"scn",  lane:4, y:50,  h:70,  kind:"data", t:"home_scene.json", l:["3 rooms · 9 objects"]},
+  {id:"db",   lane:4, y:140, h:85,  kind:"data", t:"demo_catalog.json", l:["2,401 Jamendo","metadata only"]},
+  {id:"md",   lane:4, y:245, h:70,  kind:"data", t:"memory/*.md", l:["evidence · profile"]},
+  {id:"oai",  lane:4, y:335, h:70,  kind:"ext",  t:"OpenAI API", l:["only if key set"]},
+  {id:"cdn",  lane:4, y:425, h:70,  kind:"ext",  t:"Jamendo CDN", l:["mp3 previews"]},
+  {id:"p4",   lane:0, y:560, h:70,  kind:"plan", t:"World anchors", l:["objects in real rooms"]},
+  {id:"p5",   lane:1, y:560, h:70,  kind:"plan", t:"LLM at trigger", l:["story+profile→query"]},
+  {id:"p2",   lane:2, y:560, h:70,  kind:"plan", t:"Energy curves", l:["librosa → object state"]},
+  {id:"p1",   lane:3, y:560, h:70,  kind:"plan", t:"Vector search", l:["JamendoMaxCaps captions"]},
+  {id:"p3",   lane:4, y:560, h:70,  kind:"plan", t:"Stems / generative", l:["Demucs · Magenta RT"]},
+];
+// c: corridor y for edges that skip a lane (routed above or below the boxes)
+const EDGES = [
+  {f:"vp",   to:"aAmb", k:"core", lb:"JSON"},
+  {f:"vp",   to:"aSh",  k:"core"},
+  {f:"web",  to:"aSh",  k:"core"},
+  {f:"web",  to:"aWeb", k:"core", lb:"JSON"},
+  {f:"aAmb", to:"amb",  k:"core", lb:"context"},
+  {f:"aAmb", to:"orch", k:"core"},
+  {f:"aSh",  to:"orch", k:"core"},
+  {f:"aWeb", to:"orch", k:"core", lb:"session"},
+  {f:"amb",  to:"cat",  k:"core", lb:"query"},
+  {f:"amb",  to:"scn",  k:"data", c:30, lb:"reads scene"},
+  {f:"orch", to:"int",  k:"llm"},
+  {f:"orch", to:"cat",  k:"core"},
+  {f:"orch", to:"exp",  k:"core"},
+  {f:"orch", to:"mem",  k:"core", lb:"likes"},
+  {f:"cat",  to:"db",   k:"data", lb:"reads"},
+  {f:"mem",  to:"md",   k:"data", lb:"writes"},
+  {f:"int",  to:"oai",  k:"llm"},
+  {f:"exp",  to:"oai",  k:"llm"},
+  {f:"mem",  to:"oai",  k:"llm"},
+  {f:"vp",   to:"cdn",  k:"ext",  c:520, lb:"mp3 stream, straight from the client"},
+  {f:"web",  to:"cdn",  k:"ext",  c:520},
+];
+// ────────────────────────────────────────────────────────────────────
+
+const W = 1160, H = 660, LW = 160, X0 = 20, STEP = 240;
+const col = {core:"var(--ink)", llm:"var(--pink)", data:"var(--green)", ext:"var(--blue)", plan:"var(--yellow)"};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+const x = n => X0 + n.lane * STEP;
+
+// spread attachment points when several edges leave/enter one side,
+// ordered by the far end's height so cables don't cross at the box
+const sides = {};
+EDGES.forEach((e, i) => {
+  (sides[e.f + "|R"] = sides[e.f + "|R"] || []).push(i);
+  (sides[e.to + "|L"] = sides[e.to + "|L"] || []).push(i);
+});
+const mid = n => n.y + n.h / 2;
+Object.entries(sides).forEach(([key, list]) => {
+  const far = i => key.endsWith("|R") ? mid(byId[EDGES[i].to]) : mid(byId[EDGES[i].f]);
+  list.sort((a, b) => far(a) - far(b));
+});
+const at = (n, side, i) => {
+  const list = sides[n.id + "|" + side], k = list.indexOf(i), m = list.length;
+  return m === 1 ? mid(n) + 6 : n.y + 28 + (n.h - 36) * (k + 0.5) / m;
+};
+
+const parts = [`<defs>${Object.entries(col).map(([k, c]) =>
+  `<marker id="ar-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join("")}</defs>`];
+
+LANES.forEach((name, i) => {
+  parts.push(`<text x="${X0 + i * STEP + LW / 2}" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="var(--soft)">${esc(name)}</text>`);
+});
+parts.push(`<line x1="${X0}" x2="${W - X0}" y1="540" y2="540" stroke="var(--yellow)" stroke-dasharray="4 5" opacity=".7"/>`,
+  `<text x="${X0}" y="554" font-size="12" fill="var(--yellow)">Planned: where each idea plugs into the lane above</text>`);
+
+const labels = [];
+EDGES.forEach((e, i) => {
+  const a = byId[e.f], b = byId[e.to];
+  const x1 = x(a) + LW, x2 = x(b), y1 = at(a, "R", i), y2 = at(b, "L", i);
+  const stroke = col[e.k], dash = e.k === "ext" ? ' stroke-dasharray="6 5"' : "";
+  let d, lx, ly;
+  if (e.c != null) {               // corridor route around the lanes in between
+    d = `M${x1} ${y1}H${x1 + 14}V${e.c}H${x2 - 14}V${y2}H${x2}`;
+    // top corridor: label in the gap before the target (clear of lane titles); bottom: centred
+    lx = e.c < 50 ? x2 - (STEP - LW) / 2 : (x1 + x2) / 2; ly = e.c - 6;
+  } else {
+    const mx = x1 + 40 + ((i % 3) - 1) * 10;
+    d = `M${x1} ${y1}H${mx}V${y2}H${x2}`;
+    lx = mx; ly = (y1 + y2) / 2 + 4;
+  }
+  parts.push(`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="1.6"${dash} marker-end="url(#ar-${e.k})"/>`);
+  if (e.lb) labels.push(`<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11.5" fill="${stroke}" style="paint-order:stroke;stroke:var(--panel);stroke-width:5px">${esc(e.lb)}</text>`);
+});
+
+NODES.forEach(n => {
+  const c = col[n.kind], dash = (n.kind === "ext" || n.kind === "plan") ? ' stroke-dasharray="6 5"' : "";
+  const fill = n.kind === "core" ? "var(--bg)" : `color-mix(in srgb, ${c} 12%, var(--bg))`;
+  parts.push(`<rect x="${x(n)}" y="${n.y}" width="${LW}" height="${n.h}" rx="8" fill="${fill}" stroke="${c}" stroke-width="${n.kind === "core" ? 1.2 : 1.8}"${dash}/>`);
+  parts.push(`<text x="${x(n) + 10}" y="${n.y + 19}" font-size="13.5" font-weight="700" fill="var(--ink)">${esc(n.t)}</text>`);
+  if (n.kind === "llm") parts.push(`<text x="${x(n) + LW - 10}" y="${n.y + 19}" text-anchor="end" font-size="11" font-weight="700" fill="var(--pink)">LLM</text>`);
+  n.l.forEach((line, j) => parts.push(`<text x="${x(n) + 10}" y="${n.y + 38 + j * 16}" font-size="12" fill="var(--soft)">${esc(line)}</text>`));
+});
+
+const svg = document.getElementById("map");
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+svg.innerHTML = parts.join("") + labels.join("");
+}
+</script>
+</body>
+</html>

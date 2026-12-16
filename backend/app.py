@@ -15,7 +15,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 
+import html
+
+import ambient
 import config
+import explanation_builder
 import orchestrator
 
 app = FastAPI(title="Cochlea")
@@ -132,6 +136,80 @@ def explain_sounds_like_you(body: ExplainSoundsLikeYouIn):
 def sounds_like_you(user_id: str = "demo"):
     """「听起来像你」：基于长期画像搜一首 AI 眼中的「你本人」专属歌。"""
     return _guard(orchestrator.sounds_like_you, user_id)
+
+
+# ─────────── 空间场景（Vision Pro 原型）───────────
+class AmbientTriggerIn(BaseModel):
+    room_id: str
+    object_id: str
+    time_of_day: str | None = None  # morning|afternoon|evening|night；缺省按服务器时钟
+    style: str | None = None        # 物品的颜色/款式 id（scene styles）；不换曲风，只调情绪
+    recent: list[str] = []          # 最近听过的 cyanite id：没听过的排前面
+    seed: int | None = None         # 固定随机（测试用）；缺省每次都不一样
+    user_id: str = "demo"
+
+
+def _ambient_cards(s: dict, ctx: dict) -> list[dict]:
+    """推荐卡 + 头显要的两样：可直接播的音频 URL、物品→曲目解释链。"""
+    # Jamendo metadata carries HTML entities ("Julie &amp; Gent"); the headset shows plain text.
+    return [{**c, "title": html.unescape(c["title"]), "artist": html.unescape(c["artist"]),
+             "audio_url": ambient.audio_url(c["track_id"]),
+             "object_why": ambient.object_chain(ctx, c["cyanite_id"])}
+            for c in _cards_view(s)["cards"]]
+
+
+@app.get("/ambient/scene")
+def ambient_scene():
+    return ambient.scene_view()
+
+
+@app.post("/ambient/trigger")
+def ambient_trigger(body: AmbientTriggerIn):
+    try:
+        ctx = ambient.context(body.room_id, body.object_id, body.time_of_day, body.style)
+    except ambient.UnknownPlace as e:
+        raise HTTPException(404, f"unknown room/object: {e}")
+    # a wider net than a chat search (config.AMBIENT_POOL, bigger than the app's 80-song "recently
+    # heard" list), then genre-first ranking with a random nudge, so each visit opens on a fresh song
+    s = orchestrator.start_ambient(body.user_id, ctx["prompt"], ctx["query"], ctx["interpretation"],
+                                   limit=config.AMBIENT_POOL)
+    n = len(s["visible_cards"])
+    import random
+    pool = ambient.vary(ctx, s["visible_cards"] + s["free_text_backlog"], set(body.recent),
+                        random.Random(body.seed))
+    s["visible_cards"], s["free_text_backlog"] = pool[:n], pool[n:]
+    s["ambient_ctx"] = ctx  # 之后 /ambient/feedback 回填的新卡也要算解释链
+    return {"session_id": s["id"], "room_id": body.room_id, "object_id": body.object_id,
+            "time_of_day": ctx["time_of_day"], "interpretation": ctx["interpretation"],
+            "cards": _ambient_cards(s, ctx)}
+
+
+@app.post("/ambient/feedback")
+def ambient_feedback(body: FeedbackIn):
+    """同 /feedback，但回填的新卡带 audio_url + object_why，头显无需再拼。"""
+    s = _guard(orchestrator.feedback, body.session_id, body.track_id, body.verdict, body.mode)
+    ctx = s.get("ambient_ctx")
+    if ctx is None:
+        raise HTTPException(400, "not an ambient session")
+    return {"cards": _ambient_cards(s, ctx)}
+
+
+class AmbientNarrateIn(BaseModel):
+    session_id: str
+    track_id: str  # cyanite_id
+
+
+@app.post("/ambient/narrate")
+def ambient_narrate(body: AmbientNarrateIn):
+    """头顶卡片展开：why = 为什么现在放它（确定性），story = 这首歌本身（LLM，失败走模板）。"""
+    s = orchestrator.SESSIONS.get(body.session_id)
+    ctx = s and s.get("ambient_ctx")
+    if ctx is None:
+        raise HTTPException(404, "not an ambient session")
+    f = ambient.track_facts(ctx, body.track_id)
+    story = explanation_builder.ambient_story(f) or ambient.fallback_story(f)
+    return {"why": ambient.emphasize_music(ambient.why_prose(f), f),
+            "story": ambient.emphasize_music(story, f)}
 
 
 # ─────────── 高质量下载代理 ───────────

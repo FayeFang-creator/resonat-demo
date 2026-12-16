@@ -1,0 +1,582 @@
+{
+ "version": 2,
+ "note": "Spatial-ambient home scene. Rule: space -> time -> object. Each object's MATERIAL names a music family, consistent across the whole house (aluminium = jazz everywhere). 'tags' are catalog vocabulary checked by test_ambient.py. Positions are metres: room origin relative to the viewer, object position is the base of the object relative to its room (room +Z faces the viewer).",
+ "materials": {
+  "enamel": {
+   "label": "aluminium",
+   "family": "jazz & bossanova"
+  },
+  "porcelain": {
+   "label": "porcelain",
+   "family": "classical & piano"
+  },
+  "wood": {
+   "label": "wood",
+   "family": "folk & acoustic"
+  },
+  "glass": {
+   "label": "glass",
+   "family": "ambient & seasonal"
+  },
+  "wool": {
+   "label": "wool",
+   "family": "lofi & downtempo"
+  },
+  "latex": {
+   "label": "latex",
+   "family": "indie & dream pop"
+  },
+  "vinyl": {
+   "label": "glossy vinyl",
+   "family": "R&B, funk & soul"
+  },
+  "street": {
+   "label": "street",
+   "family": "hip-hop & rap"
+  },
+  "candy": {
+   "label": "gummy candy",
+   "family": "pop"
+  }
+ },
+ "time_of_day": {
+  "morning": {
+   "label": "morning",
+   "tags": [
+    "morning",
+    "fresh",
+    "upbeat"
+   ]
+  },
+  "afternoon": {
+   "label": "afternoon",
+   "tags": [
+    "neutral",
+    "groovy"
+   ]
+  },
+  "evening": {
+   "label": "evening",
+   "tags": [
+    "lounge",
+    "romantic",
+    "warm"
+   ]
+  },
+  "night": {
+   "label": "late night",
+   "tags": [
+    "midnight",
+    "soft",
+    "dreamy"
+   ]
+  }
+ },
+ "rooms": [
+  {
+   "id": "kitchen",
+   "name": "Kitchen",
+   "mood": "where the day starts and the evening slows down",
+   "tags": [
+    "acoustic"
+   ],
+   "origin": [
+    -2.2,
+    0.0,
+    -1.4
+   ],
+   "accent": "#F6B400",
+   "objects": [
+    {
+     "id": "moka_pot",
+     "name": "Moka pot",
+     "shape": "moka_pot",
+     "material": "enamel",
+     "position": [
+      -0.4,
+      0.9,
+      0.0
+     ],
+     "story": "The first sound of the day: it bubbles harder when the music has more energy.",
+     "tags": [
+      "jazz",
+      "bossanova",
+      "smoothjazz",
+      "lounge",
+      "saxophone"
+     ],
+     "query": "jazz bossanova smooth jazz lounge saxophone",
+     "styles": {
+      "silver": {
+       "label": "silver"
+      },
+      "red": {
+       "label": "red",
+       "tags": [
+        "energetic",
+        "latin",
+        "brass",
+        "upbeat"
+       ],
+       "lean": "with more **energy** and a **Latin** kick"
+      },
+      "teal": {
+       "label": "sunshine yellow",
+       "tags": [
+        "chillout",
+        "fresh",
+        "electricpiano"
+       ],
+       "lean": "cooler, on **electric piano**"
+      },
+      "graphite": {
+       "label": "graphite",
+       "tags": [
+        "midnight",
+        "dark",
+        "saxophone",
+        "jazzy"
+       ],
+       "lean": "darker, a **late-night** **saxophone**"
+      }
+     }
+    },
+    {
+     "id": "vase",
+     "name": "Tulip vase",
+     "shape": "vase",
+     "material": "porcelain",
+     "position": [
+      0.05,
+      0.9,
+      0.05
+     ],
+     "story": "A red glazed vase with an armful of tulips bowing over the rim; they sway in the draught and, as the music plays, drop their petals one by one.",
+     "tags": [
+      "classical",
+      "contemporarypiano",
+      "neoclassical",
+      "piano",
+      "peaceful"
+     ],
+     "query": "classical contemporary piano neoclassical piano peaceful",
+     "styles": {
+      "vase": {
+       "label": "red-glazed"
+      },
+      "vase_blue": {
+       "label": "blue-and-white",
+       "noun": "peony vase",
+       "tags": [
+        "meditative",
+        "peaceful",
+        "flute",
+        "harp"
+       ],
+       "lean": "stiller, with **flute** and **harp**"
+      },
+      "vase_folk": {
+       "label": "hand-painted",
+       "noun": "lily vase",
+       "tags": [
+        "happy",
+        "uplifting",
+        "strings",
+        "violin"
+       ],
+       "lean": "brighter, with **strings** that lift"
+      }
+     }
+    },
+    {
+     "id": "street",
+     "name": "Street things",
+     "shape": "street",
+     "material": "street",
+     "position": [
+      -0.12,
+      0.9,
+      -0.2
+     ],
+     "story": "A corner of the counter that belongs to the block party: something to spray, something to wear, something to blast.",
+     "tags": [
+      "hiphop",
+      "rap",
+      "urban"
+     ],
+     "query": "hiphop rap urban vocal voice",
+     "styles": {
+      "spray": {
+       "label": "paint-splashed",
+       "adj": "paint-splashed",
+       "noun": "spray can",
+       "tags": [
+        "urban",
+        "energetic",
+        "drums",
+        "electronic"
+       ],
+       "lean": "rawer, more **urban**, heavy on the **drums**"
+      },
+      "chain": {
+       "label": "gold",
+       "adj": "gold",
+       "noun": "chain",
+       "tags": [
+        "trap",
+        "bass",
+        "synthesizer",
+        "energetic"
+       ],
+       "lean": "flashier, with **trap** hats and deep **bass**"
+      },
+      "boombox": {
+       "label": "yellow",
+       "adj": "yellow",
+       "noun": "boombox",
+       "tags": [
+        "90s",
+        "retro",
+        "sampler",
+        "rap",
+        "drummachine"
+       ],
+       "lean": "old-school, **90s** **sampler** beats"
+      }
+     }
+    },
+    {
+     "id": "gummy_jar",
+     "name": "Gummy bears",
+     "shape": "gummy_jar",
+     "material": "candy",
+     "position": [
+      0.3,
+      0.9,
+      0.19
+     ],
+     "story": "A jar of jelly bears that can't sit still once the chorus starts.",
+     "tags": [
+      "pop",
+      "dance",
+      "fun",
+      "party",
+      "vocal"
+     ],
+     "query": "pop dance fun party vocal",
+     "styles": {
+      "mixed": {
+       "label": "rainbow"
+      },
+      "berry": {
+       "label": "berry",
+       "tags": [
+        "love",
+        "romantic",
+        "happy"
+       ],
+       "lean": "sweeter, a little **love**-struck"
+      },
+      "ocean": {
+       "label": "blue",
+       "tags": [
+        "dreamy",
+        "electropop",
+        "synthpop"
+       ],
+       "lean": "cooler, glossier, with more **synths**"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "living_room",
+   "name": "Living room",
+   "mood": "together, or happily alone",
+   "tags": [
+    "warm"
+   ],
+   "origin": [
+    0.0,
+    0.0,
+    -2.6
+   ],
+   "accent": "#F45CA0",
+   "objects": [
+    {
+     "id": "chess",
+     "name": "Dancing chess",
+     "shape": "chess",
+     "material": "wood",
+     "position": [
+      0.05,
+      0.45,
+      0.1
+     ],
+     "story": "A blocky light-wood chess set; the pieces hop and shuffle to the beat.",
+     "tags": [
+      "folk",
+      "acousticguitar",
+      "singersongwriter",
+      "acoustic",
+      "warm"
+     ],
+     "query": "folk acoustic guitar singer songwriter acoustic warm",
+     "styles": {
+      "maple": {
+       "label": "maple"
+      },
+      "walnut": {
+       "label": "walnut",
+       "tags": [
+        "nostalgic",
+        "sentimental",
+        "strings",
+        "melancholic"
+       ],
+       "lean": "deeper and more **nostalgic**",
+       "adj": "walnut"
+      }
+     }
+    },
+    {
+     "id": "snow_globe",
+     "name": "Snow globe",
+     "shape": "snow_globe",
+     "material": "glass",
+     "position": [
+      -0.45,
+      0.6,
+      0.0
+     ],
+     "story": "December lives in here. Snow keeps falling while it sings.",
+     "tags": [
+      "christmas",
+      "bells",
+      "glockenspiel",
+      "dreamy",
+      "ambient"
+     ],
+     "query": "christmas bells glockenspiel dreamy ambient",
+     "styles": {
+      "classic": {
+       "label": "classic"
+      },
+      "beanie": {
+       "label": "beanie snowman",
+       "tags": [
+        "soft",
+        "acoustic",
+        "peaceful"
+       ],
+       "lean": "softer and woollier, more **acoustic**"
+      },
+      "cocoa": {
+       "label": "hot cocoa",
+       "tags": [
+        "jazz",
+        "piano",
+        "romantic"
+       ],
+       "lean": "warmer, with a little **jazz** piano"
+      },
+      "twenty7": {
+       "label": "27",
+       "tags": [
+        "celebration",
+        "party",
+        "upbeat",
+        "happy"
+       ],
+       "lean": "brighter, ready to **celebrate**"
+      },
+      "knit_tree": {
+       "label": "knitted tree",
+       "tags": [
+        "folk",
+        "nostalgic",
+        "guitar"
+       ],
+       "lean": "homespun, a little **folk**"
+      }
+     }
+    },
+    {
+     "id": "plush",
+     "name": "Fluffy plush",
+     "shape": "plush",
+     "material": "wool",
+     "position": [
+      -0.9,
+      0.6,
+      0.0
+     ],
+     "story": "A cream fur creature with pin eyes, swaying softly on the shelf — fuzzy, slow and warm, like a loop that never quite repeats.",
+     "tags": [
+      "lofi",
+      "chillhop",
+      "downtempo",
+      "triphop",
+      "soft"
+     ],
+     "query": "lofi chillhop downtempo triphop soft",
+     "styles": {
+      "plush": {
+       "label": "cream"
+      },
+      "plush_monster": {
+       "label": "blue",
+       "noun": "monster",
+       "tags": [
+        "fun",
+        "groovy",
+        "retro",
+        "videogame"
+       ],
+       "lean": "bouncier, a little **retro** and **groovy**"
+      },
+      "plush_dog": {
+       "label": "toffee",
+       "noun": "pup",
+       "tags": [
+        "nostalgic",
+        "jazzy",
+        "electricpiano"
+       ],
+       "lean": "warmer, with **jazzy** **electric piano**"
+      },
+      "plush_moss": {
+       "label": "green",
+       "noun": "shaggy companion"
+      },
+      "plush_pebble": {
+       "label": "pebble",
+       "noun": "plush"
+      }
+     }
+    },
+    {
+     "id": "balloon_dog",
+     "name": "Balloon dog",
+     "shape": "balloon_dog",
+     "material": "latex",
+     "position": [
+      0.33,
+      0.45,
+      0.12
+     ],
+     "story": "A twisted balloon dog that bobs along when the voice comes in: light, bright and a little dreamy.",
+     "tags": [
+      "indiepop",
+      "dreampop",
+      "indie",
+      "dreamy",
+      "vocal"
+     ],
+     "query": "indiepop dreampop indie dreamy vocal voice",
+     "styles": {
+      "balloon_flower": {
+       "label": "frosted",
+       "adj": "frosted"
+      },
+      "balloon_orange": {
+       "label": "orange",
+       "adj": "glossy orange",
+       "tags": [
+        "upbeat",
+        "happy",
+        "energetic",
+        "fun"
+       ],
+       "lean": "brighter and more **upbeat**"
+      },
+      "balloon_fuzzy": {
+       "label": "fuzzy",
+       "adj": "fuzzy",
+       "tags": [
+        "warm",
+        "soft",
+        "acoustic",
+        "romantic"
+       ],
+       "lean": "softer and **warmer**, closer to the voice"
+      },
+      "balloon_holo": {
+       "label": "holographic",
+       "adj": "holographic",
+       "tags": [
+        "electropop",
+        "synthpop",
+        "synthesizer",
+        "dreamy"
+       ],
+       "lean": "shinier, with more **synths**"
+      }
+     }
+    },
+    {
+     "id": "groove",
+     "name": "Groove things",
+     "shape": "groove",
+     "material": "vinyl",
+     "position": [
+      -0.2,
+      0.45,
+      0.22
+     ],
+     "story": "Things from a Saturday night out: they all belong to the same groove, just in different outfits.",
+     "tags": [
+      "funk",
+      "soul",
+      "rnb",
+      "disco",
+      "dance"
+     ],
+     "query": "funk soul rnb groovy dance vocal",
+     "styles": {
+      "skates": {
+       "label": "holographic",
+       "adj": "holographic",
+       "noun": "roller skates",
+       "plural": true,
+       "tags": [
+        "disco",
+        "dance",
+        "groovy",
+        "bass"
+       ],
+       "lean": "rolling into **disco** with a big **bass** line"
+      },
+      "glasses": {
+       "label": "tinted",
+       "adj": "four-colour",
+       "noun": "sunglasses",
+       "plural": true,
+       "tags": [
+        "soul",
+        "rnb",
+        "romantic",
+        "sexy"
+       ],
+       "lean": "slower and smoother, closer to **R&B**"
+      },
+      "flares": {
+       "label": "striped",
+       "adj": "striped",
+       "noun": "flares",
+       "plural": true,
+       "tags": [
+        "funk",
+        "retro",
+        "brass",
+        "70s"
+       ],
+       "lean": "with a **70s** strut and **brass**"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

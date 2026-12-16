@@ -20,8 +20,13 @@ OPENAI_BASE_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.4-nano")
 OPENAI_TIMEOUT = int(os.environ.get("OPENAI_TIMEOUT", "20"))
 
+# 试听流：Jamendo 公开 CDN，mp31=96kbps（与前端 sampleTracks.ts 同口径）
+JAMENDO_STREAM_URL = "https://prod-1.storage.jamendo.com/download/track/{track_id}/mp31/"
+
 # --- 编排旋钮 ---
 VISIBLE_N = 5        # 推荐列表一次展示几首
+AMBIENT_POOL = 160     # 空间场景每次触发的候选池；要比 App 记的「最近听过」(80 首) 大，否则必然重复
+AMBIENT_VISIBLE_N = 3  # 空间场景：物品旁只挂 1 首在播 + 2 首备选，多了在头显里是噪音
 SEARCH_LIMIT = 20    # freeText 召回上限
 SIMILAR_LIMIT = 10   # like/refill similarById 召回上限
 PROFILE_REFILL_LIMIT = 10  # 防沉迷 dislike 后按用户画像语义召回上限

@@ -524,3 +524,31 @@ def build_sounds_like_you_explanation(profile_md: str, track: dict, track_tags: 
     )
     resp.raise_for_status()
     return _normalize_explanation(json.loads(_extract_output_text(resp.json())))
+
+
+# ─────────── 空间场景讲解（头显卡片展开后逐字打出）───────────
+AMBIENT_STORY_PROMPT = """You are a friend sitting next to the listener at home, telling them about the song that just started.
+Write 3-4 short sentences of warm, spoken English: what it sounds like, what to listen for, and how it fits the room and the moment.
+Use only facts from the JSON (tempo, instruments, genres, moods, vocals, the object and room). Never invent the artist's biography, release year, lyrics or how it was made.
+No lists, no headings, no tag jargon (write "bossa nova", not "bossanova"). Don't start with "This track".
+Wrap each music word (genre, instrument, mood, tempo, sound) in **double asterisks**; no other markdown."""
+
+
+def ambient_story(facts: dict) -> str | None:
+    """Friendly narration of the playing track; None when no key or the call fails (caller falls back)."""
+    if not config.OPENAI_API_KEY:
+        return None
+    try:
+        resp = _post_with_retry(
+            f"{config.OPENAI_BASE_URL.rstrip('/')}/responses",
+            headers={"Authorization": f"Bearer {config.OPENAI_API_KEY}",
+                     "Content-Type": "application/json"},
+            json={"model": config.OPENAI_MODEL, "instructions": AMBIENT_STORY_PROMPT,
+                  "input": json.dumps(facts, ensure_ascii=False)},
+            timeout=config.OPENAI_TIMEOUT,
+        )
+        resp.raise_for_status()
+        text = _MD.sub("", _extract_output_text(resp.json())).strip()
+        return text or None
+    except Exception:
+        return None

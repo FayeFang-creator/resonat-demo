@@ -247,6 +247,27 @@ def confirm(session_id: str) -> dict:
     return s
 
 
+def start_ambient(user_id: str, prompt: str, query: str, interpretation: str,
+                  limit: int | None = None) -> dict:
+    """空间场景入口：碰物品 = 已确认的意图，跳过确认门直接检索。
+    会话结构与普通会话一致，之后的 feedback / explain / finish_round 原样复用。"""
+    sid = uuid.uuid4().hex[:12]
+    results = catalog.search_by_prompt(query, limit=limit or config.SEARCH_LIMIT)
+    cards = catalog.enrich_meta([_card(r["cyanite_id"], r["score"], "free_text") for r in results])
+    s = {
+        "id": sid, "user_id": user_id,
+        "whiteboard_posts": [_new_post("ambient_trigger", prompt)],
+        "query_card": {"interpretation_plain": interpretation, "free_text_query": query,
+                       "metadata_filter": None},
+        "visible_cards": cards[:config.AMBIENT_VISIBLE_N],
+        "free_text_backlog": cards[config.AMBIENT_VISIBLE_N:],
+        "liked_tracks": [], "pool_sig": None, "candidate_pool": [],
+        "disliked_tracks": {}, "round_finished": False,
+    }
+    SESSIONS[sid] = s
+    return s
+
+
 def _inject_surprise(s: dict) -> None:
     """惊喜位：忠于本轮需求、刻意偏离画像的一张卡，source='surprise'。只在 confirm 调用。
     没画像/无 key/检索失败一律静默跳过，绝不拖垮主推荐。被 like 后它进 liked 种子，

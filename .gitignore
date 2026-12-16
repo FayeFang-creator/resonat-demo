@@ -34,3 +34,18 @@ backend/profile/memory/*.json
 !backend/profile/memory/.gitkeep
 backend/profile/analysis/*.png
 backend/profile/*.db
+
+# --- visionOS app ---
+# per-user Xcode state
+xcuserdata/
+*.xcuserstate
+# this Mac's backend address for headset builds (see visionos/WORKFLOW.md)
+visionos/AmbientHome/AmbientHome/LocalServer.txt
+# Blender work files and raw Sketchfab downloads (re-download them; see visionos/CREDITS.md)
+visionos/blender/out/
+visionos/blender/src/
+# candidate thumbnails scraped from Sketchfab while choosing models: other people's images
+visionos/model-candidates/
+visionos/model-candidates*.html
+# cover pictures: source/license not confirmed yet, so kept out of this public repo (see visionos/CREDITS.md)
+visionos/AmbientHome/AmbientHome/Covers/
